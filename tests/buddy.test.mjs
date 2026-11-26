@@ -64,15 +64,27 @@ test("3. Acronym search 'tcsp' finds tencent-cloud-style-poster-generator", () =
 	assert.equal(results[0].name, "tencent-cloud-style-poster-generator");
 });
 
-test("4. Image detection correctly classifies images vs files", () => {
+test("4. Multimodal detection splits native-upload types from path-reference types", () => {
+	// Images upload through the native attachment pipeline.
 	assert.equal(isImageFile({ name: "photo.png", type: "image/png" }), true);
 	assert.equal(isImageFile({ name: "banner.jpg", type: "image/jpeg" }), true);
 	assert.equal(isImageFile({ name: "icon.svg", type: "image/svg+xml" }), true);
-	assert.equal(isImageFile({ name: "video.mov", type: "video/quicktime" }), false);
-	assert.equal(isImageFile({ name: "doc.pdf", type: "application/pdf" }), false);
+
+	// PDF, audio and video are also handled natively, so they must NOT be
+	// intercepted as path references.
+	assert.equal(isImageFile({ name: "doc.pdf", type: "application/pdf" }), true);
+	assert.equal(isImageFile({ name: "audio.mp3", type: "audio/mpeg" }), true);
+	assert.equal(isImageFile({ name: "video.mov", type: "video/quicktime" }), true);
+
+	// Detected by extension when the browser reports an empty or generic type.
+	assert.equal(isImageFile({ name: "clip.mkv", type: "" }), true);
+	assert.equal(isImageFile({ name: "sound.flac", type: "application/octet-stream" }), true);
+
+	// Everything else becomes an @path reference instead of an upload.
 	assert.equal(isImageFile({ name: "main.ts", type: "" }), false);
 	assert.equal(isImageFile({ name: "data.json", type: "application/json" }), false);
 	assert.equal(isImageFile({ name: "README.md", type: "text/markdown" }), false);
+	assert.equal(isImageFile({ name: "archive.zip", type: "application/zip" }), false);
 });
 
 test("5. Real desktop file path via __DSH_DESKTOP_FILE_PATH__ resolves full relative path and directory", async () => {
