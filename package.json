@@ -19,7 +19,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node tests/buddy.test.mjs"
+    "test": "node tests/buddy.test.mjs && node tests/queue-enter.test.mjs"
   },
   "dsh": {
     "bundle": {
